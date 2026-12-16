@@ -62,6 +62,7 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
         email: email.trim(),
         options: {
           shouldCreateUser: true,
+          emailRedirectTo: window.location.href,
           data: {
             full_name: fullName.trim(),
             phone: `+${fullWhatsapp}`,
@@ -71,8 +72,8 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
       if (error) throw error;
 
       toast({
-        title: "تم إرسال كود التفعيل!",
-        description: `تحقق من بريدك الإلكتروني (${email.trim()}) وأدخل الكود المرسل.`,
+        title: "تم إرسال رابط التفعيل على إيميلك!",
+        description: `افتح بريدك (${email.trim()}) واضغط على رابط الدخول (Sign in) للتوثيق الفوري.`,
       });
       setOtpToken("");
       setStep("verify");
@@ -222,7 +223,7 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
               className="h-11 w-full gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary/90"
             >
               <Mail className="h-4 w-4" />
-              {sending ? "جاري إرسال الكود..." : "إرسال كود التفعيل على الإيميل"}
+              {sending ? "جاري الإرسال..." : "إرسال رابط التفعيل على الإيميل"}
             </Button>
           </form>
         ) : (
@@ -231,39 +232,53 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
               className="rounded-xl border p-4 text-center"
               style={{ background: "hsl(var(--warm-50))", borderColor: "hsl(var(--warm-100))" }}
             >
-              <p className="text-xs font-medium text-muted-foreground">تم إرسال كود التفعيل إلى</p>
+              <p className="text-xs font-medium text-muted-foreground">تم إرسال رابط التفعيل إلى</p>
               <p dir="ltr" className="mt-1 font-mono text-sm font-extrabold text-foreground">
                 {email}
               </p>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                افتح بريدك الإلكتروني (أو الرسائل غير المرغوب فيها Spam) وانسخ الكود
+              <p className="mt-1.5 text-xs font-semibold text-foreground/80">
+                افتح بريدك الإلكتروني واضغط على <span className="font-mono text-primary">Sign in</span> وسيتم توثيق حسابك وإرجاعك للمزاد تلقائياً.
               </p>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="bidder-otp">كود التفعيل (6 أرقام)</Label>
-              <Input
-                id="bidder-otp"
-                type="text"
-                inputMode="numeric"
-                dir="ltr"
-                maxLength={8}
-                value={otpToken}
-                onChange={(e) => setOtpToken(e.target.value.replace(/\D/g, ""))}
-                placeholder="123456"
-                className="h-11 text-center font-mono text-lg font-extrabold tracking-[0.35em]"
-                required={isSupabaseConfigured}
-              />
-            </div>
+            {!isSupabaseConfigured && (
+              <Button
+                type="submit"
+                disabled={verifying}
+                className="h-11 w-full gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary/90"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                تأكيد التفعيل والدخول للمزايدة
+              </Button>
+            )}
 
-            <Button
-              type="submit"
-              disabled={verifying}
-              className="h-11 w-full gap-2 rounded-xl bg-primary font-bold text-white hover:bg-primary/90"
-            >
-              <CheckCircle2 className="h-4 w-4" />
-              {verifying ? "جاري التحقق..." : "تأكيد الكود والدخول للمزايدة"}
-            </Button>
+            {isSupabaseConfigured && (
+              <div className="space-y-2 border-t border-border pt-3">
+                <Label htmlFor="bidder-otp" className="text-xs text-muted-foreground">
+                  أو أدخل الكود المكون من 6 أرقام إن وُجد في الرسالة:
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="bidder-otp"
+                    type="text"
+                    inputMode="numeric"
+                    dir="ltr"
+                    maxLength={8}
+                    value={otpToken}
+                    onChange={(e) => setOtpToken(e.target.value.replace(/\D/g, ""))}
+                    placeholder="123456"
+                    className="h-10 text-center font-mono text-base font-extrabold tracking-[0.25em]"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={verifying || otpToken.trim().length < 6}
+                    className="h-10 rounded-xl bg-primary px-4 font-bold text-white hover:bg-primary/90"
+                  >
+                    {verifying ? "..." : "تأكيد"}
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
               <Bell className="h-3.5 w-3.5 text-primary" />

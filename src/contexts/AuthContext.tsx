@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { saveVerifiedBidder } from "@/services/bidderService";
 
 interface Profile {
   id: string;
@@ -58,7 +59,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(sess);
       setUser(sess?.user ?? null);
       if (sess?.user) {
-        setTimeout(() => fetchProfile(sess.user.id), 0);
+        const metaName = (sess.user.user_metadata?.full_name as string | undefined) || sess.user.email?.split("@")[0] || "";
+        const metaPhone = (sess.user.user_metadata?.phone as string | undefined) || "";
+        if (metaName && metaPhone) {
+          saveVerifiedBidder({ fullName: metaName, whatsappPhone: metaPhone });
+          supabase
+            .from("profiles")
+            .upsert({ id: sess.user.id, full_name: metaName, phone: metaPhone }, { onConflict: "id" })
+            .then(() => fetchProfile(sess.user.id));
+        } else {
+          setTimeout(() => fetchProfile(sess.user.id), 0);
+        }
       } else {
         setProfile(null);
       }
