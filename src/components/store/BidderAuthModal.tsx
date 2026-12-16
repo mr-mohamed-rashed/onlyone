@@ -89,12 +89,11 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
     }
   };
 
-  const handleConfirmOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const verifyOtpCode = async (codeToVerify: string) => {
     const fullWhatsapp = `20${phone}`;
 
     if (isSupabaseConfigured) {
-      if (otpToken.trim().length < 6) {
+      if (codeToVerify.trim().length < 6) {
         toast({ title: "أدخل كود التفعيل المكون من 6 أرقام", variant: "destructive" });
         return;
       }
@@ -103,7 +102,7 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
       try {
         const { data, error } = await supabase.auth.verifyOtp({
           email: email.trim(),
-          token: otpToken.trim(),
+          token: codeToVerify.trim(),
           type: "email",
         });
         if (error) throw error;
@@ -151,6 +150,11 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
     setStep("details");
     onVerified(bidder);
     onClose();
+  };
+
+  const handleConfirmOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await verifyOtpCode(otpToken);
   };
 
   return (
@@ -260,12 +264,20 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
                 <div className="flex gap-2">
                   <Input
                     id="bidder-otp"
+                    name="otp"
                     type="text"
                     inputMode="numeric"
+                    autoComplete="one-time-code"
                     dir="ltr"
                     maxLength={8}
                     value={otpToken}
-                    onChange={(e) => setOtpToken(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) => {
+                      const clean = e.target.value.replace(/\D/g, "");
+                      setOtpToken(clean);
+                      if (clean.length === 6 && !verifying) {
+                        void verifyOtpCode(clean);
+                      }
+                    }}
                     placeholder="123456"
                     className="h-10 text-center font-mono text-base font-extrabold tracking-[0.25em]"
                   />
