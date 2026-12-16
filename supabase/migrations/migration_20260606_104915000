@@ -1,0 +1,40 @@
+-- Create a security definer function to check admin status (avoids recursion)
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND is_admin = true
+  );
+$$;
+
+-- Fix profiles policies (remove recursive self-reference)
+DROP POLICY IF EXISTS "Admins can view all profiles" ON profiles;
+CREATE POLICY "Admins can view all profiles" ON profiles
+  FOR SELECT USING (public.is_admin());
+
+-- Fix categories policies
+DROP POLICY IF EXISTS "Admins can manage categories" ON categories;
+CREATE POLICY "Admins can manage categories" ON categories
+  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+-- Fix products policies
+DROP POLICY IF EXISTS "Admins can manage products" ON products;
+DROP POLICY IF EXISTS "Admins can view all products" ON products;
+CREATE POLICY "Admins can manage products" ON products
+  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+CREATE POLICY "Admins can view all products" ON products
+  FOR SELECT USING (public.is_admin());
+
+-- Fix orders policies
+DROP POLICY IF EXISTS "Admins can manage orders" ON orders;
+CREATE POLICY "Admins can manage orders" ON orders
+  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+
+-- Fix order_items policies
+DROP POLICY IF EXISTS "Admins can manage order items" ON order_items;
+CREATE POLICY "Admins can manage order items" ON order_items
+  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());

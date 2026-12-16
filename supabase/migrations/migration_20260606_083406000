@@ -1,0 +1,129 @@
+
+-- Enable UUID extension
+create extension if not exists "uuid-ossp";
+
+-- Profiles table
+create table if not exists public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  full_name text,
+  avatar_url text,
+  phone text,
+  address text,
+  is_admin boolean default false,
+  created_at timestamptz default now()
+);
+alter table public.profiles enable row level security;
+create policy "Users can view own profile" on public.profiles for select using (auth.uid() = id);
+create policy "Users can update own profile" on public.profiles for update using (auth.uid() = id);
+create policy "Users can insert own profile" on public.profiles for insert with check (auth.uid() = id);
+create policy "Admins can view all profiles" on public.profiles for select using (
+  exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
+);
+
+-- Trigger to create profile on signup
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, full_name, avatar_url)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', ''),
+    coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture', '')
+  );
+  return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
+-- Categories table
+create table if not exists public.categories (
+  id uuid default uuid_generate_v4() primary key,
+  name_ar text not null,
+  slug text not null unique,
+  created_at timestamptz default now()
+);
+alter table public.categories enable row level security;
+create policy "Anyone can view categories" on public.categories for select using (true);
+create policy "Admins can manage categories" on public.categories for all using (
+  exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
+);
+
+-- Products table
+create table if not exists public.products (
+  id uuid default uuid_generate_v4() primary key,
+  name_ar text not null,
+  description_ar text,
+  price numeric(10,2) not null,
+  original_price numeric(10,2),
+  images text[] default '{}',
+  category_id uuid references public.categories(id) on delete set null,
+  stock integer default 0,
+  is_active boolean default true,
+  is_featured boolean default false,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+alter table public.products enable row level security;
+create policy "Anyone can view active products" on public.products for select using (is_active = true);
+create policy "Admins can view all products" on public.products for select using (
+  exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
+);
+create policy "Admins can manage products" on public.products for all using (
+  exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
+);
+
+-- Orders table
+create table if not exists public.orders (
+  id uuid default uuid_generate_v4() primary key,
+  user_id uuid references auth.users on delete set null,
+  total numeric(10,2) not null,
+  status text default 'pending' check (status in ('pending','confirmed','shipped','delivered','cancelled')),
+  customer_name text not null,
+  customer_phone text not null,
+  customer_address text not null,
+  notes text,
+  payment_method text default 'cod',
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+alter table public.orders enable row level security;
+create policy "Users can view own orders" on public.orders for select using (auth.uid() = user_id);
+create policy "Users can insert orders" on public.orders for insert with check (auth.uid() = user_id or auth.uid() is not null);
+create policy "Admins can manage orders" on public.orders for all using (
+  exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
+);
+
+-- Order items table
+create table if not exists public.order_items (
+  id uuid default uuid_generate_v4() primary key,
+  order_id uuid references public.orders(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  product_name text not null,
+  product_image text,
+  quantity integer not null,
+  price numeric(10,2) not null
+);
+alter table public.order_items enable row level security;
+create policy "Users can view own order items" on public.order_items for select using (
+  exists (select 1 from public.orders where id = order_id and user_id = auth.uid())
+);
+create policy "Users can insert order items" on public.order_items for insert with check (true);
+create policy "Admins can manage order items" on public.order_items for all using (
+  exists (select 1 from public.profiles where id = auth.uid() and is_admin = true)
+);
+
+-- Enable realtime
+alter publication supabase_realtime add table public.orders;
+alter publication supabase_realtime add table public.products;
+
+-- Seed default categories
+insert into public.categories (name_ar, slug) values
+  ('أدوات المطبخ', 'kitchen'),
+  ('أدوات التنظيف', 'cleaning'),
+  ('الديكور', 'decor'),
+  ('الحمام والمغسلة', 'bathroom'),
+  ('أدوات التخزين', 'storage')
+on conflict (slug) do nothing;
