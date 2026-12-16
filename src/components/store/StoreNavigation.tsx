@@ -51,20 +51,20 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
       <header className="sticky top-0 z-50 border-b border-border bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div className="container mx-auto px-4">
           {/* Top bar */}
-          <div className="flex h-20 items-center justify-between gap-4">
+          <div className="flex h-16 items-center justify-between gap-2 sm:h-20 sm:gap-4">
             {/* Brand / Logo */}
-            <Link to="/" className="flex flex-shrink-0 items-center gap-3">
+            <Link to="/" className="flex min-w-0 flex-shrink items-center gap-2 sm:gap-3">
               <img
                 src={storeLogoUrl && storeLogoUrl !== "/onlyone-logo.jpg" ? storeLogoUrl : "/onlyone-logo.png"}
                 alt={storeName || "OnlyOne"}
-                className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                className="h-10 w-10 flex-shrink-0 object-contain sm:h-14 sm:w-14"
               />
-              <div className="flex flex-col leading-tight">
-                <span className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              <div className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate text-xl font-extrabold tracking-tight text-foreground sm:text-3xl">
                   <span className="text-primary">Only</span>
                   <span style={{ color: "hsl(var(--warm-500))" }}>One</span>
                 </span>
-                <span className="text-[11px] font-bold text-muted-foreground sm:text-xs">أونلي ون • قطعة واحدة 1/1</span>
+                <span className="truncate text-[10px] font-bold text-muted-foreground sm:text-xs">أونلي ون • قطعة واحدة 1/1</span>
               </div>
             </Link>
 
@@ -115,10 +115,10 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 rounded-full border-border bg-white px-4 font-semibold text-foreground hover:border-primary/40 hover:bg-primary/5"
+                  className="h-9 flex-shrink-0 gap-1.5 whitespace-nowrap rounded-full border-border bg-white px-3 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-primary/5 sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
                   onClick={() => setBidderModalOpen(true)}
                 >
-                  <User className="h-4 w-4 text-primary" />
+                  <User className="h-3.5 w-3.5 text-primary sm:h-4 sm:w-4" />
                   <span>تسجيل الدخول</span>
                 </Button>
               )}
