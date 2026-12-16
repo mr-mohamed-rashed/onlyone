@@ -4,7 +4,6 @@ import { LogOut, Search, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
-import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { clearVerifiedBidder, getVerifiedBidder, VerifiedBidder } from "@/services/bidderService";
 import { BidderAuthModal } from "./BidderAuthModal";
 import { UserDrawer } from "./UserDrawer";
@@ -117,13 +116,7 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
                   variant="outline"
                   size="sm"
                   className="gap-2 rounded-full border-border bg-white px-4 font-semibold text-foreground hover:border-primary/40 hover:bg-primary/5"
-                  onClick={() => {
-                    if (!isSupabaseConfigured) {
-                      setBidderModalOpen(true);
-                    } else {
-                      navigate("/auth");
-                    }
-                  }}
+                  onClick={() => setBidderModalOpen(true)}
                 >
                   <User className="h-4 w-4 text-primary" />
                   <span>تسجيل الدخول</span>

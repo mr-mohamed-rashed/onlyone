@@ -21,9 +21,11 @@ import {
 } from "@/services/bidderService";
 import {
   getNotificationPermission,
+  registerNotificationServiceWorker,
   requestAuctionNotificationPermission,
   sendAuctionNotification,
 } from "@/services/notificationService";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { AuctionProduct, ProductCard, SoldStampOverlay } from "@/components/store/ProductCard";
 
 interface ProductDetail extends AuctionProduct {
@@ -88,6 +90,68 @@ export default function ProductDetailPage() {
       })
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    registerNotificationServiceWorker();
+  }, []);
+
+  useEffect(() => {
+    if (!id || !isSupabaseConfigured) return;
+
+    const channel = supabase
+      .channel(`realtime-bids-${id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "bids",
+          filter: `product_id=eq.${id}`,
+        },
+        (payload) => {
+          const row = payload.new as {
+            id: string;
+            product_id: string;
+            user_id?: string | null;
+            bidder_name: string;
+            amount: number;
+            created_at: string;
+          };
+          const incoming: BidRecord = {
+            id: row.id,
+            productId: row.product_id,
+            bidderName: row.bidder_name,
+            amount: Number(row.amount),
+            createdAt: row.created_at,
+          };
+
+          setBids((prev) => {
+            if (prev.some((b) => b.id === incoming.id)) return prev;
+            const next = [incoming, ...prev].sort((a, b) => b.amount - a.amount);
+            const highest = Math.max(...next.map((b) => b.amount));
+            setBidAmount(String(highest + (auctionMeta.minBidStep || 50)));
+            return next;
+          });
+
+          // Sync auction meta in case anti-sniping extended the end time
+          fetchAuctionMeta(id).then(setAuctionMeta);
+
+          const myId = user?.id || getVerifiedBidder()?.id;
+          if (row.user_id !== myId && getNotificationPermission() === "granted") {
+            sendAuctionNotification({
+              title: `مزايدة جديدة على ${product?.name_ar || "القطعة"}`,
+              body: `وصل السعر الآن إلى ${Number(row.amount).toLocaleString("en-US")} ج.م — زايد الآن!`,
+              url: `/products/${id}`,
+            });
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [id, user?.id, product?.name_ar, auctionMeta.minBidStep]);
 
   const currentHighest = useMemo(() => {
     if (!product) return 0;
