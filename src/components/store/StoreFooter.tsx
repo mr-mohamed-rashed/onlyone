@@ -107,7 +107,7 @@ export function StoreFooter() {
           </div>
 
           <div className="mt-8 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-            © {new Date().getFullYear()} OnlyOne — جميع القطع موثقة بأصالة 1/1.
+            © {new Date().getFullYear()} OnlyOne. جميع الحقوق محفوظة.
           </div>
         </div>
       </footer>
