@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Headphones, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +45,12 @@ export function SupportChatDialog({ open, onClose }: { open: boolean; onClose: (
     },
   ]);
   const [input, setInput] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, open]);
 
   if (!open) return null;
 
@@ -130,6 +136,7 @@ export function SupportChatDialog({ open, onClose }: { open: boolean; onClose: (
             <span className="mt-0.5 px-1 text-[10px] text-muted-foreground">{msg.time}</span>
           </div>
         ))}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Direct Live Support Button (Distinct Color) */}
