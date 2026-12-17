@@ -115,9 +115,9 @@ export function StoreHero({ onExploreClick, durationFilter = "all", onDurationFi
               {heroTitle || "قطعة واحدة فقط.. فرصة واحدة"}
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
+            <p className="mt-2 max-w-xl whitespace-pre-line text-sm text-muted-foreground sm:text-base">
               {heroSubtitle ||
-                "قطع أصلية بنسخة واحدة 1/1 — المزايدة متاحة لفترة محدودة قبل الإغلاق النهائي."}
+                "قطع مختارة بنسخة واحدة — المزايدة متاحة لفترة محدودة قبل الإغلاق النهائي.\nمقتنيات استثنائية — زايد الآن قبل انتهاء الوقت."}
             </p>
 
             {/* Updated CTAs & Auction Trust Badges */}
