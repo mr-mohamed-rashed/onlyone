@@ -42,9 +42,9 @@ export function ProductsPromoCarousel({ onBannerClick }: ProductsPromoCarouselPr
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        {/* Aspect-ratio container so all 3 banners fit crisply on mobile & desktop */}
+        {/* Adaptive container using object-contain so zero text or edges are ever cropped */}
         <div
-          className="relative aspect-[16/6] min-h-[150px] w-full cursor-pointer overflow-hidden sm:aspect-[21/6] sm:min-h-[210px] lg:min-h-[240px]"
+          className="relative h-[135px] w-full cursor-pointer overflow-hidden bg-gradient-to-l from-[#6c0b13] via-[#8e121c] to-[#5c080f] sm:h-[195px] md:h-[220px] lg:h-[250px]"
           onClick={onBannerClick}
         >
           {PROMO_BANNERS.map((banner, idx) => {
@@ -52,7 +52,7 @@ export function ProductsPromoCarousel({ onBannerClick }: ProductsPromoCarouselPr
             return (
               <div
                 key={banner.src}
-                className={`absolute inset-0 transition-all duration-700 ease-out ${
+                className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-out ${
                   isActive
                     ? "z-10 scale-100 opacity-100"
                     : "pointer-events-none z-0 scale-105 opacity-0"
@@ -61,8 +61,8 @@ export function ProductsPromoCarousel({ onBannerClick }: ProductsPromoCarouselPr
                 <img
                   src={banner.src}
                   alt={banner.alt}
-                  className={`h-full w-full object-cover object-center transition-transform duration-[4500ms] ease-linear ${
-                    isActive ? "scale-[1.03]" : "scale-100"
+                  className={`h-full w-full object-contain transition-transform duration-1000 ease-out ${
+                    isActive ? "scale-[1.01]" : "scale-100"
                   }`}
                 />
               </div>
