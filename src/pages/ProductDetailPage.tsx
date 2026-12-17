@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, Bell, Gavel, Heart, Package, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Bell, ChevronDown, Gavel, Heart, Package, Users } from "lucide-react";
 import { StoreNavigation } from "@/components/store/StoreNavigation";
 import { StoreFooter } from "@/components/store/StoreFooter";
 import { BidderAuthModal } from "@/components/store/BidderAuthModal";
@@ -60,6 +60,7 @@ export default function ProductDetailPage() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [notifPermission, setNotifPermission] = useState(() => getNotificationPermission());
   const [selectedImage, setSelectedImage] = useState(0);
+  const [descOpen, setDescOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -426,25 +427,27 @@ export default function ProductDetailPage() {
               )}
             </div>
 
-            {/* Piece Description Card */}
-            <div className="rounded-2xl border border-border bg-white p-5 shadow-xs">
-              <div className="mb-3 flex items-center justify-between gap-2">
+            {/* Collapsible Piece Description Card */}
+            <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-xs">
+              <button
+                type="button"
+                onClick={() => setDescOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 p-5 text-right transition-colors hover:bg-muted/30"
+              >
                 <h2 className="text-lg font-extrabold text-foreground">وصف القطعة</h2>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
-                  style={{
-                    background: "hsl(var(--warm-50))",
-                    borderColor: "hsl(var(--warm-100))",
-                    color: "hsl(var(--warm-600))",
-                  }}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  بدون هامش ربح • السعر بقرارك
-                </span>
-              </div>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-                {product.description_ar || "قطعة أصلية بنسخة واحدة 1/1 متاحة للمزايدة لفترة محدودة."}
-              </p>
+                <ChevronDown
+                  className={`h-5 w-5 text-muted-foreground transition-transform duration-200 ${
+                    descOpen ? "rotate-180 text-primary" : ""
+                  }`}
+                />
+              </button>
+              {descOpen && (
+                <div className="border-t border-border px-5 pb-5 pt-4">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                    {product.description_ar || "لا يوجد وصف إضافي لهذه القطعة."}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
