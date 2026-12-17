@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Headphones, Send, X } from "lucide-react";
+import { Headphones, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSiteSettings } from "@/contexts/SiteSettingsContext";
+import { extractWhatsappDigits } from "@/services/bidderService";
 
 interface ChatMessage {
   id: string;
@@ -33,6 +35,7 @@ function nowTime() {
 }
 
 export function SupportChatDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { footerWhatsappUrl } = useSiteSettings();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -127,6 +130,21 @@ export function SupportChatDialog({ open, onClose }: { open: boolean; onClose: (
             <span className="mt-0.5 px-1 text-[10px] text-muted-foreground">{msg.time}</span>
           </div>
         ))}
+      </div>
+
+      {/* Direct Live Support Button (Distinct Color) */}
+      <div className="border-t border-border bg-muted/30 px-3 pt-2.5 pb-1">
+        <a
+          href={`https://wa.me/${extractWhatsappDigits(footerWhatsappUrl)}?text=${encodeURIComponent(
+            "مرحباً فريق الدعم الفني في OnlyOne، أحتاج إلى مساعدة بخصوص:"
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#20bd5a]"
+        >
+          <MessageCircle className="h-4 w-4" />
+          التحدث مع الدعم الفني
+        </a>
       </div>
 
       {/* Input */}

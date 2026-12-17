@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,7 +14,19 @@ import { routers } from "./router";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const router = createBrowserRouter(routers);
+  const router = useMemo(() => createBrowserRouter(routers), []);
+  const lastPathRef = useRef(router.state.location.pathname);
+
+  useEffect(() => {
+    const unsubscribe = router.subscribe((state) => {
+      if (state.location.pathname !== lastPathRef.current) {
+        lastPathRef.current = state.location.pathname;
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      }
+    });
+    return () => unsubscribe();
+  }, [router]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>

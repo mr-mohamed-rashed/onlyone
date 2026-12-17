@@ -67,6 +67,7 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     if (!id) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     setLoading(true);
     setSelectedImage(0);
 
