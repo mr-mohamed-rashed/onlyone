@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LogOut, Search, User } from "lucide-react";
+import { LogOut, Search, User, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
@@ -17,9 +17,11 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
   const { user } = useAuth();
   const { storeName, storeLogoUrl } = useSiteSettings();
   const [localSearch, setLocalSearch] = useState(searchQuery ?? "");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [userDrawerOpen, setUserDrawerOpen] = useState(false);
   const [bidderModalOpen, setBidderModalOpen] = useState(false);
   const [verifiedBidder, setVerifiedBidder] = useState<VerifiedBidder | null>(() => getVerifiedBidder());
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -27,6 +29,13 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
     window.addEventListener("onlyone-bidder-changed", syncBidder);
     return () => window.removeEventListener("onlyone-bidder-changed", syncBidder);
   }, []);
+
+  useEffect(() => {
+    if (searchOpen) {
+      const t = window.setTimeout(() => searchInputRef.current?.focus(), 120);
+      return () => window.clearTimeout(t);
+    }
+  }, [searchOpen]);
 
   const currentSearch = searchQuery !== undefined ? searchQuery : localSearch;
 
@@ -44,6 +53,12 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
       const q = currentSearch.trim();
       navigate(q ? `/products?search=${encodeURIComponent(q)}` : "/products");
     }
+  };
+
+  const handleCloseSearch = () => {
+    setSearchOpen(false);
+    if (!currentSearch.trim()) return;
+    handleSearchInput("");
   };
 
   return (
@@ -68,22 +83,23 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
               </div>
             </Link>
 
-            {/* Desktop Search */}
-            <form onSubmit={handleSearchSubmit} className="hidden max-w-xl flex-1 md:block">
-              <div className="relative">
-                <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="search"
-                  value={currentSearch}
-                  onChange={(e) => handleSearchInput(e.target.value)}
-                  placeholder="ابحث عن ساعة، جاكيت، أو قطعة أصلية بنسخة واحدة..."
-                  className="h-10 w-full rounded-full border border-border bg-muted/60 pr-10 pl-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
-                />
-              </div>
-            </form>
+            {/* Actions + Collapsible Search Drawer Button */}
+            <div className="flex flex-shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="بحث"
+                onClick={() => setSearchOpen((prev) => !prev)}
+                className={`h-9 w-9 rounded-full border-border transition-colors sm:h-10 sm:w-10 ${
+                  searchOpen
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "bg-white text-foreground hover:border-primary/40 hover:text-primary"
+                }`}
+              >
+                {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+              </Button>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2">
               {user ? (
                 <Button
                   variant="outline"
@@ -97,9 +113,9 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
                 </Button>
               ) : verifiedBidder ? (
                 <div className="flex items-center gap-1.5">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 text-xs font-bold text-emerald-900">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-bold text-emerald-900">
                     <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    <span className="max-w-[110px] truncate">{verifiedBidder.fullName}</span>
+                    <span className="max-w-[90px] truncate sm:max-w-[120px]">{verifiedBidder.fullName}</span>
                   </div>
                   <Button
                     variant="ghost"
@@ -125,19 +141,41 @@ export function StoreNavigation({ searchQuery, onSearchChange }: StoreNavigation
             </div>
           </div>
 
-          {/* Mobile Search */}
-          <form onSubmit={handleSearchSubmit} className="pb-3 md:hidden">
-            <div className="relative">
-              <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="search"
-                value={currentSearch}
-                onChange={(e) => handleSearchInput(e.target.value)}
-                placeholder="ابحث عن ساعة، جاكيت، أو أنتيكات..."
-                className="h-9 w-full rounded-full border border-border bg-muted/60 pr-9 pl-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none"
-              />
+          {/* Mini Search Drawer (slides open/closed smoothly) */}
+          <div
+            className={`grid transition-all duration-300 ease-out ${
+              searchOpen ? "grid-rows-[1fr] pb-3 opacity-100" : "grid-rows-[0fr] pb-0 opacity-0"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <form onSubmit={handleSearchSubmit} className="mx-auto max-w-xl">
+                <div className="relative flex items-center">
+                  <Search className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted-foreground" />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={currentSearch}
+                    onChange={(e) => handleSearchInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") handleCloseSearch();
+                    }}
+                    placeholder="ابحث عن ساعة، جاكيت، أو قطعة أصلية..."
+                    className="h-10 w-full rounded-full border border-border bg-muted/60 pr-10 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  />
+                  {currentSearch && (
+                    <button
+                      type="button"
+                      onClick={() => handleSearchInput("")}
+                      aria-label="مسح البحث"
+                      className="absolute left-3 rounded-full p-1 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </form>
             </div>
-          </form>
+          </div>
         </div>
       </header>
 
