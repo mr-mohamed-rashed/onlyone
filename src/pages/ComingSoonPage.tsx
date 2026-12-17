@@ -1,23 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Bell, Globe, ShieldCheck, Smartphone, Zap } from "lucide-react";
+import { ArrowRight, Bell, Globe, ShieldCheck, Smartphone, TabletSmartphone, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
-
-function AppleIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
-    </svg>
-  );
-}
-
-function GooglePlayIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-      <path d="M3.61 1.814L13.793 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.335V3.149c0-.527.23-.998.61-1.335zm11.24 11.243l2.63 2.63-10.338 5.907a1.73 1.73 0 0 1-.614.212l8.322-8.749zm3.68-2.104l2.313 1.322c.876.5.876 1.45 0 1.95l-2.313 1.322-2.927-2.927 2.927-2.667zm-4.737-1.01L5.47 1.194c.21.03.42.099.614.21l10.338 5.908-2.63 2.631z" />
-    </svg>
-  );
-}
 
 export default function ComingSoonPage() {
   const navigate = useNavigate();
@@ -52,25 +36,25 @@ export default function ComingSoonPage() {
             <span style={{ color: "hsl(var(--warm-500))" }}>One</span> في الطريق إليك
           </h1>
           <p className="mx-auto max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">
-            نعمل حالياً على إطلاق تطبيقنا الرسمي لهواتف <strong>آيفون (iOS)</strong> و<strong>أندرويد (Android)</strong> لتجربة مزادات أسرع وأسهل في كل وقت.
+            نعمل حالياً على إطلاق تطبيقنا المخصص للهواتف الذكية لتجربة مزادات أسرع وأسهل في كل وقت.
           </p>
         </div>
 
-        {/* Platform Badges: iPhone, Android, Web PWA */}
+        {/* Generic Platform Cards (no third-party trademarks) */}
         <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="flex items-center justify-center gap-3 rounded-2xl border border-border bg-neutral-950 px-5 py-3.5 text-right text-white shadow-sm">
-            <AppleIcon className="h-7 w-7 flex-shrink-0 text-white" />
+            <Smartphone className="h-6 w-6 flex-shrink-0 text-amber-300" />
             <div>
-              <p className="text-[10px] text-white/65">قريباً على</p>
-              <p className="text-sm font-extrabold">App Store (iPhone)</p>
+              <p className="text-[10px] text-white/65">قريباً لهواتف</p>
+              <p className="text-sm font-extrabold">آيفون (iOS)</p>
             </div>
           </div>
 
           <div className="flex items-center justify-center gap-3 rounded-2xl border border-border bg-neutral-950 px-5 py-3.5 text-right text-white shadow-sm">
-            <GooglePlayIcon className="h-6 w-6 flex-shrink-0 text-[#34A853]" />
+            <TabletSmartphone className="h-6 w-6 flex-shrink-0 text-emerald-400" />
             <div>
-              <p className="text-[10px] text-white/65">قريباً على</p>
-              <p className="text-sm font-extrabold">Google Play (Android)</p>
+              <p className="text-[10px] text-white/65">قريباً لهواتف</p>
+              <p className="text-sm font-extrabold">أندرويد (Android)</p>
             </div>
           </div>
 
