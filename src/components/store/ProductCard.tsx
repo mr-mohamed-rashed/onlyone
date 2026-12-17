@@ -139,7 +139,7 @@ export function ProductCard({ product, auctionEndAt, highestBid, bidCount = 0, i
 
   return (
     <div
-      className="mobile-snap-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
       onClick={() => navigate(`/products/${product.id}`)}
     >
       {/* Image */}

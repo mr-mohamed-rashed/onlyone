@@ -101,7 +101,7 @@ export function StoreHero({ onExploreClick, durationFilter = "all", onDurationFi
   };
 
   return (
-    <section className="mobile-snap-section relative overflow-hidden border-b border-border bg-gradient-to-l from-amber-50/40 via-white to-rose-50/30">
+    <section className="relative overflow-hidden border-b border-border bg-gradient-to-l from-amber-50/40 via-white to-rose-50/30">
       <div className="container relative z-10 mx-auto px-4 py-6 md:py-8">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Right: Title & Auction Intro (kept as is) */}
