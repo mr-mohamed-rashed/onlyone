@@ -25,42 +25,74 @@ function TikTokIcon({ className }: { className?: string }) {
   );
 }
 
+function YouTubeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+    </svg>
+  );
+}
+
+function TelegramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+    </svg>
+  );
+}
+
 export interface SocialUrls {
   whatsapp?: string;
   tiktok?: string;
   instagram?: string;
   facebook?: string;
+  youtube?: string;
+  telegram?: string;
 }
 
-export const socialItems = (urls: SocialUrls) =>
+export const socialItems = (urls: SocialUrls, showAll = false) =>
   [
-    urls.whatsapp && {
-      key: "whatsapp",
-      label: "واتساب",
-      url: urls.whatsapp,
-      className: "bg-[#25D366]",
-      icon: <WhatsAppIcon className="h-4 w-4 text-white" />,
+    (showAll || urls.facebook) && {
+      key: "facebook",
+      label: "فيسبوك",
+      url: urls.facebook || "",
+      className: "bg-[#1877F2]",
+      icon: <FacebookIcon className="h-4 w-4 text-white" />,
     },
-    urls.tiktok && {
+    (showAll || urls.tiktok) && {
       key: "tiktok",
       label: "تيك توك",
-      url: urls.tiktok,
-      className: "rounded-full bg-black border border-white/20",
+      url: urls.tiktok || "",
+      className: "bg-neutral-900 border border-white/20",
       icon: <TikTokIcon className="h-4 w-4 text-white" />,
     },
-    urls.instagram && {
+    (showAll || urls.youtube) && {
+      key: "youtube",
+      label: "يوتيوب",
+      url: urls.youtube || "",
+      className: "bg-[#FF0000]",
+      icon: <YouTubeIcon className="h-4 w-4 text-white" />,
+    },
+    (showAll || urls.instagram) && {
       key: "instagram",
       label: "إنستجرام",
-      url: urls.instagram,
+      url: urls.instagram || "",
       style: { background: "linear-gradient(135deg, #F58529 0%, #DD2A7B 45%, #8134AF 75%, #515BD4 100%)" },
       icon: <InstagramIcon className="h-4 w-4 text-white" />,
     },
-    urls.facebook && {
-      key: "facebook",
-      label: "فيسبوك",
-      url: urls.facebook,
-      className: "bg-[#1877F2]",
-      icon: <FacebookIcon className="h-4 w-4 text-white" />,
+    (showAll || urls.telegram) && {
+      key: "telegram",
+      label: "تليجرام",
+      url: urls.telegram || "",
+      className: "bg-[#229ED9]",
+      icon: <TelegramIcon className="h-4 w-4 text-white" />,
+    },
+    (showAll || urls.whatsapp) && {
+      key: "whatsapp",
+      label: "واتساب",
+      url: urls.whatsapp || "",
+      className: "bg-[#25D366]",
+      icon: <WhatsAppIcon className="h-4 w-4 text-white" />,
     },
   ].filter(Boolean) as {
     key: string;
@@ -71,27 +103,46 @@ export const socialItems = (urls: SocialUrls) =>
     icon: ReactNode;
   }[];
 
-export function SocialLinks({ urls, titlePrefix = "" }: { urls: SocialUrls; titlePrefix?: string }) {
-  const items = socialItems(urls);
+export function SocialLinks({
+  urls,
+  titlePrefix = "",
+  showAll = false,
+}: {
+  urls: SocialUrls;
+  titlePrefix?: string;
+  showAll?: boolean;
+}) {
+  const items = socialItems(urls, showAll);
   if (items.length === 0) return null;
 
   return (
-    <div className="flex gap-3">
-      {items.map((item) => (
-        <a
-          key={item.key}
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`flex h-9 w-9 items-center justify-center rounded-lg transition-opacity hover:opacity-90 ${item.className || ""}`}
-          style={item.style}
-          title={`${item.label} ${titlePrefix}`.trim()}
-        >
-          {item.icon}
-        </a>
-      ))}
+    <div className="flex flex-wrap gap-2.5">
+      {items.map((item) =>
+        item.url ? (
+          <a
+            key={item.key}
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex h-9 w-9 items-center justify-center rounded-xl shadow-xs transition-transform hover:scale-105 ${item.className || ""}`}
+            style={item.style}
+            title={`${item.label} ${titlePrefix}`.trim()}
+          >
+            {item.icon}
+          </a>
+        ) : (
+          <span
+            key={item.key}
+            className={`flex h-9 w-9 cursor-default items-center justify-center rounded-xl opacity-85 shadow-xs ${item.className || ""}`}
+            style={item.style}
+            title={`${item.label} (قريباً)`}
+          >
+            {item.icon}
+          </span>
+        )
+      )}
     </div>
   );
 }
 
-export { FacebookIcon, TikTokIcon, WhatsAppIcon };
+export { FacebookIcon, TelegramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon };

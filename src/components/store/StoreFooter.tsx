@@ -44,7 +44,7 @@ export function StoreFooter() {
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">{footerDescription}</p>
             <div className="mt-4">
-              <SocialLinks urls={socialUrls} titlePrefix={storeName} />
+              <SocialLinks urls={socialUrls} titlePrefix={storeName} showAll />
             </div>
           </div>
 
@@ -71,6 +71,9 @@ export function StoreFooter() {
 
           <div>
             <h3 className="mb-3 font-semibold text-foreground">تواصل معنا</h3>
+            <div className="mb-4">
+              <SocialLinks urls={socialUrls} titlePrefix={storeName} showAll />
+            </div>
             <ul className="space-y-3">
               {footerWhatsappUrl && (
                 <li>
