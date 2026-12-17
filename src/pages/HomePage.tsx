@@ -74,13 +74,15 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-background">
-      <StoreNavigation searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <StoreNavigation />
 
       <main className="w-full flex-1">
         <StoreHero
           onExploreClick={scrollToAuctions}
           durationFilter={durationFilter}
           onDurationFilter={setDurationFilter}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
         />
 
         {/* Category Pills + Live Auctions Grid */}

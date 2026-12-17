@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Clock, Gavel, ShieldCheck, Sparkles, Truck, Zap } from "lucide-react";
+import { ArrowLeft, Clock, Gavel, Search, ShieldCheck, Sparkles, Truck, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { fetchActiveProducts, fetchProductStripImages } from "@/services/catalogService";
@@ -32,14 +32,31 @@ interface StoreHeroProps {
   onExploreClick?: () => void;
   durationFilter?: DurationFilter;
   onDurationFilter?: (filter: DurationFilter) => void;
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
 }
 
-export function StoreHero({ onExploreClick, durationFilter = "all", onDurationFilter }: StoreHeroProps) {
+export function StoreHero({
+  onExploreClick,
+  durationFilter = "all",
+  onDurationFilter,
+  searchQuery = "",
+  onSearchChange,
+}: StoreHeroProps) {
   const navigate = useNavigate();
   const { heroTitle, heroSubtitle } = useSiteSettings();
   const [productImages, setProductImages] = useState<{ src: string; name: string; id: string; price: number }[] | null>(null);
   const [bidSummaryMap, setBidSummaryMap] = useState<Record<string, { highestBid: number | null; bidCount: number }>>({});
   const [sliderItems, setSliderItems] = useState<SliderAuctionItem[]>([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) {
+      const t = window.setTimeout(() => searchInputRef.current?.focus(), 100);
+      return () => window.clearTimeout(t);
+    }
+  }, [searchOpen]);
 
   useEffect(() => {
     Promise.all([fetchProductStripImages(20), fetchActiveProducts(), fetchAllAuctionMeta()]).then(
@@ -103,15 +120,57 @@ export function StoreHero({ onExploreClick, durationFilter = "all", onDurationFi
 
   return (
     <section className="relative overflow-hidden border-b border-border bg-gradient-to-l from-amber-50/40 via-white to-rose-50/30">
-      <div className="container relative z-10 mx-auto px-4 py-6 md:py-8">
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Right: Title & Auction Intro (kept as is) */}
-          <div className="text-right lg:col-span-7">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-bold text-primary">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
-              <span>مزادات فلاش نشطة الآن</span>
+      {/* Floating Search Trigger outside App Bar (takes zero vertical space) */}
+      {onSearchChange && (
+        <div className="container relative mx-auto px-4">
+          {!searchOpen ? (
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="بحث"
+              className="absolute left-4 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          ) : (
+            <div className="absolute left-4 top-3 z-30 flex w-[calc(100%-2rem)] max-w-sm items-center">
+              <div className="relative flex w-full items-center">
+                <Search className="pointer-events-none absolute right-3.5 h-4 w-4 text-muted-foreground" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setSearchOpen(false);
+                      onSearchChange("");
+                    }
+                  }}
+                  placeholder="ابحث عن قطعة أصلية..."
+                  className="h-9 w-full rounded-full border border-primary/40 bg-white pr-9 pl-9 text-xs text-foreground shadow-md placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    onSearchChange("");
+                  }}
+                  aria-label="إغلاق البحث"
+                  className="absolute left-2.5 rounded-full p-1 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
+          )}
+        </div>
+      )}
 
+      <div className="container relative z-10 mx-auto px-4 py-5 md:py-7">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Right: Title & Auction Intro */}
+          <div className="text-right lg:col-span-7">
             <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl md:text-4xl">
               {heroTitle || "قطعة واحدة فقط.. فرصة واحدة"}
             </h1>
