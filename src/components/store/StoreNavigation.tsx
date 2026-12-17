@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { LogOut, User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Download, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
@@ -14,6 +14,7 @@ export function StoreNavigation() {
   const [userDrawerOpen, setUserDrawerOpen] = useState(false);
   const [bidderModalOpen, setBidderModalOpen] = useState(false);
   const [verifiedBidder, setVerifiedBidder] = useState<VerifiedBidder | null>(() => getVerifiedBidder());
+  const navigate = useNavigate();
 
   useEffect(() => {
     const syncBidder = () => setVerifiedBidder(getVerifiedBidder());
@@ -43,7 +44,16 @@ export function StoreNavigation() {
             </Link>
 
             {/* Actions */}
-            <div className="flex flex-shrink-0 items-center gap-2">
+            <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 flex-shrink-0 rounded-full border-border bg-white text-foreground hover:border-primary/40 hover:text-primary sm:h-10 sm:w-10"
+                title="تحميل التطبيق"
+                onClick={() => navigate("/app")}
+              >
+                <Download className="h-4 w-4" />
+              </Button>
               {user ? (
                 <Button
                   variant="outline"

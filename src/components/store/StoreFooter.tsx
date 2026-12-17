@@ -58,6 +58,7 @@ export function StoreFooter() {
                 { label: "سياسة الخصوصية", to: "/privacy" },
                 { label: "سياسة الاستبدال والاسترجاع", to: "/return-policy" },
                 { label: "سياسة الشحن", to: "/shipping-policy" },
+                { label: "تحميل التطبيق", to: "/app" },
               ].map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className="text-sm text-muted-foreground transition-colors hover:text-primary">
