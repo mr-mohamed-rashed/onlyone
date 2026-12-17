@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Package, Search } from "lucide-react";
 import { StoreNavigation } from "@/components/store/StoreNavigation";
+import { ProductsPromoCarousel } from "@/components/store/ProductsPromoCarousel";
 import { AuctionProduct, ProductCard } from "@/components/store/ProductCard";
 import { StoreFooter } from "@/components/store/StoreFooter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
-import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { fetchActiveCategories, fetchActiveProducts } from "@/services/catalogService";
 import { AuctionMeta, fetchAllAuctionMeta, fetchBidSummaries } from "@/services/auctionService";
 
@@ -29,13 +29,13 @@ interface Category {
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { storeName, productsBannerUrl } = useSiteSettings();
   const [products, setProducts] = useState<AuctionProduct[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [auctionMetaMap, setAuctionMetaMap] = useState<Record<string, AuctionMeta>>({});
   const [bidSummaryMap, setBidSummaryMap] = useState<Record<string, { highestBid: number | null; bidCount: number }>>({});
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(searchParams.get("search") || "");
+  const gridSectionRef = useRef<HTMLElement>(null);
 
   const activeCategory = searchParams.get("category") || "all";
   const activeCategoryId = activeCategory === "all" ? undefined : categories.find((cat) => cat.slug === activeCategory)?.id;
@@ -60,35 +60,14 @@ export default function ProductsPage() {
   }, [activeCategoryId, search]);
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <StoreNavigation />
 
-      <div
-        className="relative w-full overflow-hidden border-b border-border"
-        style={{
-          minHeight: 220,
-          background: productsBannerUrl ? "hsl(var(--primary-700))" : "var(--gradient-hero)",
-        }}
-      >
-        {productsBannerUrl && <img src={productsBannerUrl} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-center" />}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: productsBannerUrl
-              ? "linear-gradient(0deg, hsl(var(--primary-900) / 0.72) 0%, hsl(var(--primary-700) / 0.34) 46%, hsl(var(--primary-500) / 0.18) 100%)"
-              : "linear-gradient(90deg, hsl(var(--primary-700) / 0.18), hsl(var(--primary-300) / 0.12))",
-          }}
-          aria-hidden
-        />
-        <div className="container relative z-10 mx-auto flex items-end px-4" style={{ minHeight: 220 }}>
-          <div className="mr-auto pb-7 pt-14 text-right">
-            <h1 className="text-3xl font-extrabold text-white md:text-4xl">كل المنتجات</h1>
-            <p className="mt-1 text-sm text-white/85">تسوق بسهولة من متجر {storeName}</p>
-          </div>
-        </div>
-      </div>
+      <ProductsPromoCarousel
+        onBannerClick={() => gridSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+      />
 
-      <main className="container mx-auto flex-1 px-4 py-8">
+      <main ref={gridSectionRef} className="container mx-auto flex-1 px-4 py-8">
         <div className="relative mb-6">
           <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input placeholder="ابحث عن منتج..." value={search} onChange={(e) => setSearch(e.target.value)} className="pr-9" />

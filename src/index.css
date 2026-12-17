@@ -267,3 +267,16 @@ html, body, #root {
   will-change: transform, opacity;
   animation: magneticShardPull var(--dur, 0.55s) cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0.18s) both;
 }
+
+@keyframes bannerShimmer {
+  0% {
+    transform: translateX(120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(-160%) skewX(-20deg);
+  }
+}
+
+.animate-banner-shimmer {
+  animation: bannerShimmer 4.5s ease-in-out infinite;
+}
