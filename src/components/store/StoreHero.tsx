@@ -171,13 +171,13 @@ export function StoreHero({
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
           {/* Right: Title & Auction Intro */}
           <div className="text-right lg:col-span-7">
-            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl md:text-4xl">
+            <h1 className="pl-11 text-2xl font-extrabold tracking-tight text-foreground sm:pl-0 sm:text-3xl md:text-4xl">
               {heroTitle || "قطعة واحدة فقط.. فرصة واحدة"}
             </h1>
 
-            <p className="mt-2 max-w-xl whitespace-pre-line text-sm text-muted-foreground sm:text-base">
+            <p className="mt-3 max-w-xl whitespace-pre-line text-sm leading-loose text-muted-foreground sm:text-base">
               {heroSubtitle ||
-                "قطع مختارة بنسخة واحدة — المزايدة متاحة لفترة محدودة قبل الإغلاق النهائي.\nمقتنيات استثنائية — زايد الآن قبل انتهاء الوقت."}
+                "قطع مختارة بنسخة واحدة — المزايدة متاحة لفترة محدودة.\nمقتنيات استثنائية — زايد الآن قبل انتهاء الوقت."}
             </p>
 
             {/* Updated CTAs & Auction Trust Badges */}
