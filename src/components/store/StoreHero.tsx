@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Clock, Gavel, ShieldCheck, Truck, Zap } from "lucide-react";
+import { ArrowLeft, Clock, Gavel, ShieldCheck, Sparkles, Truck, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { fetchActiveProducts, fetchProductStripImages } from "@/services/catalogService";
@@ -78,7 +78,8 @@ export function StoreHero({ onExploreClick, durationFilter = "all", onDurationFi
   const placeholderItems = repeatToFill(PLACEHOLDER_COLORS, 36);
 
   const features = [
-    { icon: ShieldCheck, label: "أصالة موثقة 1/1" },
+    { icon: ShieldCheck, label: "بدون هامش ربح" },
+    { icon: Sparkles, label: "السعر بقرارك" },
     { icon: Truck, label: "توصيل مؤمّن" },
     { icon: Gavel, label: "مزايدة شفافة" },
   ];

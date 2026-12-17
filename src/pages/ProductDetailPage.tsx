@@ -438,7 +438,7 @@ export default function ProductDetailPage() {
                   }}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  أصالة موثقة 1/1
+                  بدون هامش ربح • السعر بقرارك
                 </span>
               </div>
               <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
