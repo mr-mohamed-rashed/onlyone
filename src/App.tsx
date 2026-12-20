@@ -9,6 +9,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { WishlistProvider } from "@/contexts/WishlistContext";
 import { SiteSettingsProvider } from "@/contexts/SiteSettingsContext";
 import { StoreDocumentHead } from "@/components/store/StoreDocumentHead";
+import { trackUniqueSessionVisit } from "@/services/telegramNotifyService";
 import { routers } from "./router";
 
 const queryClient = new QueryClient();
@@ -18,6 +19,8 @@ const App = () => {
   const lastPathRef = useRef(router.state.location.pathname);
 
   useEffect(() => {
+    trackUniqueSessionVisit(window.location.pathname);
+
     const unsubscribe = router.subscribe((state) => {
       if (state.location.pathname !== lastPathRef.current) {
         lastPathRef.current = state.location.pathname;

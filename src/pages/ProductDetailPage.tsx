@@ -26,6 +26,7 @@ import {
   sendAuctionNotification,
 } from "@/services/notificationService";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { notifyTelegram } from "@/services/telegramNotifyService";
 import { AuctionProduct, ProductCard, SoldStampOverlay } from "@/components/store/ProductCard";
 
 interface ProductDetail extends AuctionProduct {
@@ -207,6 +208,14 @@ export default function ProductDetailPage() {
           createdAt: created.createdAt,
         });
       }
+
+      void notifyTelegram({
+        type: "bid",
+        fullName: displayName,
+        whatsappPhone: activeBidder?.whatsappPhone,
+        productName: product.name_ar,
+        amount: numericBid,
+      });
 
       const updatedBids = [created, ...bids].sort((a, b) => b.amount - a.amount);
       setBids(updatedBids);

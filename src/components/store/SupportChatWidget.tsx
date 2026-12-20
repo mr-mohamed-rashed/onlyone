@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { extractWhatsappDigits } from "@/services/bidderService";
+import { notifyTelegram } from "@/services/telegramNotifyService";
 
 interface ChatMessage {
   id: string;
@@ -78,6 +79,10 @@ export function SupportChatDialog({ open, onClose }: { open: boolean; onClose: (
 
     setMessages((prev) => [...prev, userMsg, botMsg]);
     setInput("");
+
+    if (!presetReply) {
+      void notifyTelegram({ type: "support", message: trimmed });
+    }
   };
 
   return (

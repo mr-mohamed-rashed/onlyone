@@ -13,6 +13,7 @@ import {
   VerifiedBidder,
 } from "@/services/bidderService";
 import { requestAuctionNotificationPermission } from "@/services/notificationService";
+import { notifyTelegram } from "@/services/telegramNotifyService";
 
 interface BidderAuthModalProps {
   open: boolean;
@@ -138,6 +139,13 @@ export function BidderAuthModal({ open, onClose, onVerified }: BidderAuthModalPr
       fullName: fullName.trim(),
       whatsappPhone: fullWhatsapp,
       notificationsEnabled: notificationsGranted,
+    });
+
+    void notifyTelegram({
+      type: "signup",
+      fullName: bidder.fullName,
+      email: email.trim(),
+      whatsappPhone: bidder.whatsappPhone,
     });
 
     toast({
