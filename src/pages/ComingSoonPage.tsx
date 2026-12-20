@@ -171,6 +171,21 @@ export default function ComingSoonPage() {
           ))}
         </div>
 
+        {/* QR Code Card */}
+        <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-border bg-white p-5 shadow-xs sm:flex-row sm:gap-5 sm:text-right">
+          <img
+            src="/onlyone-qr.png"
+            alt="QR Code لفتح OnlyOne"
+            className="h-28 w-28 rounded-xl border border-border bg-neutral-950 p-1.5 object-contain shadow-xs"
+          />
+          <div className="space-y-1">
+            <h3 className="text-sm font-extrabold text-foreground">افتح المنصة مباشرة من موبايلك</h3>
+            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
+              وجّه كاميرا الهاتف نحو الـ QR Code لفتح تطبيق الويب السريع OnlyOne فوراً بدون كتابة الرابط.
+            </p>
+          </div>
+        </div>
+
         {/* Back to Auctions */}
         <Button
           size="lg"
