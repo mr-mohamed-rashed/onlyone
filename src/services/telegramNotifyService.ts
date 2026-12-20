@@ -11,7 +11,7 @@ const SESSION_VISIT_KEY = "onlyone_visit_notified";
 export async function notifyTelegram(payload: TelegramNotifyPayload): Promise<void> {
   if (!isSupabaseConfigured) return;
   try {
-    await supabase.functions.invoke("telegram-notify", { body: payload });
+    await supabase.functions.invoke("bright-action", { body: payload });
   } catch {
     // Non-blocking: never disrupt UX if Edge Function or secrets aren't configured yet
   }
