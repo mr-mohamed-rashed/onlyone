@@ -42,9 +42,9 @@ export function ProductsPromoCarousel({ onBannerClick }: ProductsPromoCarouselPr
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
-        {/* Adaptive container using object-contain so zero text or edges are ever cropped */}
+        {/* Unified 1200x220 (60:11) container so all 3 banners match 100% on mobile & desktop */}
         <div
-          className="relative h-[135px] w-full cursor-pointer overflow-hidden bg-gradient-to-l from-[#6c0b13] via-[#8e121c] to-[#5c080f] sm:h-[195px] md:h-[220px] lg:h-[250px]"
+          className="relative aspect-[60/11] w-full cursor-pointer overflow-hidden bg-[#700b13]"
           onClick={onBannerClick}
         >
           {PROMO_BANNERS.map((banner, idx) => {
@@ -61,7 +61,7 @@ export function ProductsPromoCarousel({ onBannerClick }: ProductsPromoCarouselPr
                 <img
                   src={banner.src}
                   alt={banner.alt}
-                  className={`h-full w-full object-contain transition-transform duration-1000 ease-out ${
+                  className={`h-full w-full object-cover transition-transform duration-1000 ease-out ${
                     isActive ? "scale-[1.01]" : "scale-100"
                   }`}
                 />
