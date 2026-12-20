@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, Bell, ChevronDown, Gavel, Heart, Package, Users } from "lucide-react";
+import { ArrowRight, Bell, ChevronDown, Gavel, Heart, Package, Share2, Users } from "lucide-react";
 import { StoreNavigation } from "@/components/store/StoreNavigation";
 import { StoreFooter } from "@/components/store/StoreFooter";
 import { BidderAuthModal } from "@/components/store/BidderAuthModal";
@@ -27,7 +27,7 @@ import {
 } from "@/services/notificationService";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { notifyTelegram } from "@/services/telegramNotifyService";
-import { AuctionProduct, ProductCard, SoldStampOverlay } from "@/components/store/ProductCard";
+import { AuctionProduct, ProductCard, shareAuctionProduct, SoldStampOverlay } from "@/components/store/ProductCard";
 
 interface ProductDetail extends AuctionProduct {
   category_id: string | null;
@@ -344,24 +344,40 @@ export default function ProductDetailPage() {
             <span className="line-clamp-1 text-foreground/80">{product.name_ar}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              if (!user) {
-                toast({ title: "سجل دخولك أولاً", description: "سجل دخولك لحفظ القطعة في المفضلة" });
-                return;
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                void shareAuctionProduct(product, () =>
+                  toast({ title: "تم نسخ رابط القطعة للمشاركة!" })
+                )
               }
-              toggleWishlist(product.id);
-            }}
-            className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-              wishlisted
-                ? "border-primary bg-primary text-white"
-                : "border-border bg-white text-muted-foreground hover:border-primary hover:text-primary"
-            }`}
-            title="المفضلة"
-          >
-            <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
-          </button>
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              title="مشاركة القطعة"
+              aria-label="مشاركة القطعة"
+            >
+              <Share2 className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!user) {
+                  toast({ title: "سجل دخولك أولاً", description: "سجل دخولك لحفظ القطعة في المفضلة" });
+                  return;
+                }
+                toggleWishlist(product.id);
+              }}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+                wishlisted
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-white text-muted-foreground hover:border-primary hover:text-primary"
+              }`}
+              title="المفضلة"
+            >
+              <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

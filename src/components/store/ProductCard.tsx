@@ -1,7 +1,30 @@
 import { useNavigate } from "react-router-dom";
-import { Gavel, Package, Users } from "lucide-react";
+import { Gavel, Package, Share2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 import { useAuctionCountdown } from "@/hooks/useAuctionCountdown";
+
+export async function shareAuctionProduct(product: { id: string; name_ar: string }, onCopied?: () => void) {
+  const url = `${window.location.origin}/products/${product.id}`;
+  if (typeof navigator !== "undefined" && navigator.share) {
+    try {
+      await navigator.share({
+        title: `OnlyOne | ${product.name_ar}`,
+        text: `شاهد هذه القطعة على منصة OnlyOne وشارك في المزاد:`,
+        url,
+      });
+      return;
+    } catch {
+      // User cancelled or share failed; fall back to clipboard copy if not aborted
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    onCopied?.();
+  } catch {
+    // Ignore clipboard restriction
+  }
+}
 
 export interface AuctionProduct {
   id: string;
@@ -131,6 +154,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, auctionEndAt, highestBid, bidCount = 0, isSold: isSoldFlag = false }: ProductCardProps) {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const countdown = useAuctionCountdown(auctionEndAt);
 
   const image = product.images?.[0] || "";
@@ -224,30 +248,49 @@ export function ProductCard({ product, auctionEndAt, highestBid, bidCount = 0, i
           </div>
         </div>
 
-        <Button
-          size="sm"
-          variant={isSold ? "outline" : "default"}
-          className={`mt-auto h-10 w-full gap-1.5 rounded-xl text-sm font-bold shadow-xs ${
-            isSold
-              ? "border-amber-400/60 bg-neutral-950 text-amber-300 hover:bg-neutral-900"
-              : "bg-primary text-white hover:bg-primary/90"
-          }`}
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/products/${product.id}`);
-          }}
-        >
-          {isSold ? (
-            <>
-              <Gavel className="h-4 w-4 text-amber-400" />
-              <span>تم البيع • عرض التفاصيل</span>
-            </>
-          ) : countdown.isExpired ? (
-            "عرض النتيجة"
-          ) : (
-            "زايد الآن"
-          )}
-        </Button>
+        <div className="mt-auto flex items-center gap-2">
+          <Button
+            size="sm"
+            variant={isSold ? "outline" : "default"}
+            className={`h-10 flex-1 gap-1.5 rounded-xl text-sm font-bold shadow-xs ${
+              isSold
+                ? "border-amber-400/60 bg-neutral-950 text-amber-300 hover:bg-neutral-900"
+                : "bg-primary text-white hover:bg-primary/90"
+            }`}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/products/${product.id}`);
+            }}
+          >
+            {isSold ? (
+              <>
+                <Gavel className="h-4 w-4 text-amber-400" />
+                <span>تم البيع • عرض التفاصيل</span>
+              </>
+            ) : countdown.isExpired ? (
+              "عرض النتيجة"
+            ) : (
+              "زايد الآن"
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            aria-label="مشاركة القطعة"
+            title="مشاركة القطعة"
+            className="h-10 w-10 flex-shrink-0 rounded-xl border-border bg-white text-foreground hover:border-primary/40 hover:text-primary"
+            onClick={(e) => {
+              e.stopPropagation();
+              void shareAuctionProduct(product, () =>
+                toast({ title: "تم نسخ رابط القطعة للمشاركة!" })
+              );
+            }}
+          >
+            <Share2 className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );
