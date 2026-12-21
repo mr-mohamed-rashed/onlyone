@@ -7,7 +7,7 @@ export const STORE_DEFAULTS = {
   footerInstagramUrl: "",
   footerTiktokUrl: "",
   footerYoutubeUrl: "",
-  footerTelegramUrl: "",
+  footerTelegramUrl: "https://t.me/onlyonebid",
   footerEmail: "",
   footerAddress: "",
   documentTitlePrefix: "OnlyOne | أونلي ون",
