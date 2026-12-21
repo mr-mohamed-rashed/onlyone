@@ -1,18 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Download, LogOut, User } from "lucide-react";
+import { Download, LogOut, Pencil, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSiteSettings } from "@/contexts/SiteSettingsContext";
 import { clearVerifiedBidder, getVerifiedBidder, VerifiedBidder } from "@/services/bidderService";
 import { BidderAuthModal } from "./BidderAuthModal";
+import { BidderProfileModal } from "./BidderProfileModal";
 import { UserDrawer } from "./UserDrawer";
 
 export function StoreNavigation() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { storeName, storeLogoUrl } = useSiteSettings();
   const [userDrawerOpen, setUserDrawerOpen] = useState(false);
   const [bidderModalOpen, setBidderModalOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [verifiedBidder, setVerifiedBidder] = useState<VerifiedBidder | null>(() => getVerifiedBidder());
   const navigate = useNavigate();
 
@@ -54,7 +56,42 @@ export function StoreNavigation() {
               >
                 <Download className="h-4 w-4" />
               </Button>
-              {user ? (
+              {verifiedBidder ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setProfileModalOpen(true)}
+                    title="تعديل الاسم وصورة البروفايل"
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 py-1 pl-2.5 pr-1.5 text-xs font-bold text-emerald-900 transition hover:border-emerald-300 hover:bg-emerald-100/80"
+                  >
+                    {verifiedBidder.avatarUrl ? (
+                      <img
+                        src={verifiedBidder.avatarUrl}
+                        alt={verifiedBidder.fullName}
+                        className="h-6 w-6 rounded-full object-cover ring-1 ring-emerald-400"
+                      />
+                    ) : (
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-white">
+                        <User className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    <span className="max-w-[90px] truncate sm:max-w-[130px]">{verifiedBidder.fullName}</span>
+                    <Pencil className="h-3 w-3 text-emerald-700/70" />
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive"
+                    title="تسجيل الخروج"
+                    onClick={() => {
+                      clearVerifiedBidder();
+                      if (user) void signOut();
+                    }}
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : user ? (
                 <Button
                   variant="outline"
                   size="sm"
@@ -65,22 +102,6 @@ export function StoreNavigation() {
                   <span className="hidden sm:inline">حسابي</span>
                   <span className="h-2 w-2 rounded-full bg-green-500" />
                 </Button>
-              ) : verifiedBidder ? (
-                <div className="flex items-center gap-1.5">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-bold text-emerald-900">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    <span className="max-w-[90px] truncate sm:max-w-[120px]">{verifiedBidder.fullName}</span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive"
-                    title="تسجيل الخروج"
-                    onClick={() => clearVerifiedBidder()}
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </Button>
-                </div>
               ) : (
                 <Button
                   variant="outline"
@@ -102,6 +123,12 @@ export function StoreNavigation() {
         open={bidderModalOpen}
         onClose={() => setBidderModalOpen(false)}
         onVerified={(bidder) => setVerifiedBidder(bidder)}
+      />
+      <BidderProfileModal
+        open={profileModalOpen}
+        bidder={verifiedBidder}
+        onClose={() => setProfileModalOpen(false)}
+        onUpdated={(bidder) => setVerifiedBidder(bidder)}
       />
     </>
   );

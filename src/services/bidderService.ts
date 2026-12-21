@@ -4,6 +4,7 @@ export interface VerifiedBidder {
   whatsappPhone: string;
   verifiedAt: string;
   notificationsEnabled?: boolean;
+  avatarUrl?: string;
 }
 
 export interface BidderInterestRecord {
@@ -79,7 +80,12 @@ export function getVerifiedBidder(): VerifiedBidder | null {
   }
 }
 
-export function saveVerifiedBidder(params: { fullName: string; whatsappPhone: string; notificationsEnabled?: boolean }): VerifiedBidder {
+export function saveVerifiedBidder(params: {
+  fullName: string;
+  whatsappPhone: string;
+  notificationsEnabled?: boolean;
+  avatarUrl?: string;
+}): VerifiedBidder {
   const existing = getVerifiedBidder();
   const bidder: VerifiedBidder = {
     id: existing?.id || `bidder-${Date.now()}`,
@@ -87,10 +93,24 @@ export function saveVerifiedBidder(params: { fullName: string; whatsappPhone: st
     whatsappPhone: normalizePhoneNumber(params.whatsappPhone),
     verifiedAt: new Date().toISOString(),
     notificationsEnabled: params.notificationsEnabled ?? existing?.notificationsEnabled ?? false,
+    avatarUrl: params.avatarUrl !== undefined ? params.avatarUrl : existing?.avatarUrl,
   };
   localStorage.setItem(BIDDER_STORAGE_KEY, JSON.stringify(bidder));
   window.dispatchEvent(new Event("onlyone-bidder-changed"));
   return bidder;
+}
+
+export function updateVerifiedBidderProfile(params: { fullName: string; avatarUrl?: string | null }): VerifiedBidder | null {
+  const existing = getVerifiedBidder();
+  if (!existing) return null;
+  const updated: VerifiedBidder = {
+    ...existing,
+    fullName: params.fullName.trim() || existing.fullName,
+    avatarUrl: params.avatarUrl === null ? undefined : params.avatarUrl ?? existing.avatarUrl,
+  };
+  localStorage.setItem(BIDDER_STORAGE_KEY, JSON.stringify(updated));
+  window.dispatchEvent(new Event("onlyone-bidder-changed"));
+  return updated;
 }
 
 export function setBidderNotificationsEnabled(enabled: boolean) {
