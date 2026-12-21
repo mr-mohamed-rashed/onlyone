@@ -18,6 +18,7 @@ import {
   uploadProductImage,
 } from "@/services/adminService";
 import { AuctionMeta, fetchAllAuctionMeta, saveAuctionMeta } from "@/services/auctionService";
+import { notifyTelegram } from "@/services/telegramNotifyService";
 
 interface Product {
   id: string;
@@ -198,6 +199,17 @@ export default function AdminProducts() {
         durationLabel: form.duration_label.trim() || undefined,
         isSold: form.is_sold,
       });
+      if (!editing && form.is_active) {
+        void notifyTelegram({
+          type: "new_product",
+          productId: savedId,
+          productName: product.name_ar,
+          price: product.price,
+          imageUrl: form.images[0],
+          description: form.description_ar.trim() || undefined,
+          productUrl: `${window.location.origin}/products/${savedId}`,
+        });
+      }
       toast({ title: editing ? "تم تعديل قطعة المزاد" : "تم إضافة قطعة المزاد" });
       setOpen(false);
       fetchProducts();

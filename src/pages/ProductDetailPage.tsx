@@ -213,7 +213,9 @@ export default function ProductDetailPage() {
         type: "bid",
         fullName: displayName,
         whatsappPhone: activeBidder?.whatsappPhone,
+        productId: product.id,
         productName: product.name_ar,
+        productUrl: `${window.location.origin}/products/${product.id}`,
         amount: numericBid,
       });
 

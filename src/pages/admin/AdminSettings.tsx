@@ -34,6 +34,8 @@ export default function AdminSettings() {
     facebookUrl: settings.footerFacebookUrl,
     instagramUrl: settings.footerInstagramUrl,
     tiktokUrl: settings.footerTiktokUrl,
+    youtubeUrl: settings.footerYoutubeUrl,
+    telegramUrl: settings.footerTelegramUrl,
     email: settings.footerEmail,
     address: settings.footerAddress,
   });
@@ -58,6 +60,8 @@ export default function AdminSettings() {
       facebookUrl: settings.footerFacebookUrl,
       instagramUrl: settings.footerInstagramUrl,
       tiktokUrl: settings.footerTiktokUrl,
+      youtubeUrl: settings.footerYoutubeUrl,
+      telegramUrl: settings.footerTelegramUrl,
       email: settings.footerEmail,
       address: settings.footerAddress,
     });
@@ -67,6 +71,8 @@ export default function AdminSettings() {
     settings.footerFacebookUrl,
     settings.footerInstagramUrl,
     settings.footerTiktokUrl,
+    settings.footerYoutubeUrl,
+    settings.footerTelegramUrl,
     settings.footerEmail,
     settings.footerAddress,
   ]);
@@ -279,6 +285,14 @@ export default function AdminSettings() {
                 <div>
                   <label className="block text-sm font-medium mb-2">تيك توك URL</label>
                   <Input value={footerInput.tiktokUrl} onChange={(e) => setFooterInput((p) => ({ ...p, tiktokUrl: e.target.value }))} dir="ltr" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">يوتيوب URL</label>
+                  <Input value={footerInput.youtubeUrl} onChange={(e) => setFooterInput((p) => ({ ...p, youtubeUrl: e.target.value }))} dir="ltr" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-2">تليجرام URL</label>
+                  <Input value={footerInput.telegramUrl} onChange={(e) => setFooterInput((p) => ({ ...p, telegramUrl: e.target.value }))} dir="ltr" placeholder="https://t.me/your_channel" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-2">الإيميل</label>

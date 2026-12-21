@@ -6,6 +6,8 @@ export const STORE_DEFAULTS = {
   footerFacebookUrl: "",
   footerInstagramUrl: "",
   footerTiktokUrl: "",
+  footerYoutubeUrl: "",
+  footerTelegramUrl: "",
   footerEmail: "",
   footerAddress: "",
   documentTitlePrefix: "OnlyOne | أونلي ون",
@@ -24,6 +26,8 @@ export const SITE_SETTING_KEYS = [
   "footer_facebook_url",
   "footer_instagram_url",
   "footer_tiktok_url",
+  "footer_youtube_url",
+  "footer_telegram_url",
   "footer_email",
   "footer_address",
 ] as const;

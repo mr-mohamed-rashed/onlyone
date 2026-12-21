@@ -3,8 +3,9 @@ import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 export type TelegramNotifyPayload =
   | { type: "visit"; path: string; device: string; referrer?: string }
   | { type: "signup"; fullName: string; email?: string; whatsappPhone?: string }
-  | { type: "bid"; fullName: string; whatsappPhone?: string; productName: string; amount: number }
-  | { type: "support"; message: string };
+  | { type: "bid"; fullName: string; whatsappPhone?: string; productId?: string; productName: string; productUrl?: string; amount: number }
+  | { type: "support"; message: string }
+  | { type: "new_product"; productId: string; productName: string; price: number; imageUrl?: string; description?: string; productUrl: string };
 
 const SESSION_VISIT_KEY = "onlyone_visit_notified";
 

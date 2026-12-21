@@ -16,6 +16,8 @@ export interface FooterContentInput {
   facebookUrl: string;
   instagramUrl: string;
   tiktokUrl: string;
+  youtubeUrl: string;
+  telegramUrl: string;
   email: string;
   address: string;
 }
@@ -32,6 +34,8 @@ interface SiteSettingsState {
   footerFacebookUrl: string;
   footerInstagramUrl: string;
   footerTiktokUrl: string;
+  footerYoutubeUrl: string;
+  footerTelegramUrl: string;
   footerEmail: string;
   footerAddress: string;
   themeKey: string;
@@ -60,6 +64,8 @@ const defaultState: SiteSettingsState = {
   footerFacebookUrl: STORE_DEFAULTS.footerFacebookUrl,
   footerInstagramUrl: STORE_DEFAULTS.footerInstagramUrl,
   footerTiktokUrl: STORE_DEFAULTS.footerTiktokUrl,
+  footerYoutubeUrl: STORE_DEFAULTS.footerYoutubeUrl,
+  footerTelegramUrl: STORE_DEFAULTS.footerTelegramUrl,
   footerEmail: STORE_DEFAULTS.footerEmail,
   footerAddress: STORE_DEFAULTS.footerAddress,
   themeKey: DEFAULT_THEME,
@@ -90,6 +96,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [footerFacebookUrl, setFooterFacebookUrl] = useState(STORE_DEFAULTS.footerFacebookUrl);
   const [footerInstagramUrl, setFooterInstagramUrl] = useState(STORE_DEFAULTS.footerInstagramUrl);
   const [footerTiktokUrl, setFooterTiktokUrl] = useState(STORE_DEFAULTS.footerTiktokUrl);
+  const [footerYoutubeUrl, setFooterYoutubeUrl] = useState(STORE_DEFAULTS.footerYoutubeUrl);
+  const [footerTelegramUrl, setFooterTelegramUrl] = useState(STORE_DEFAULTS.footerTelegramUrl);
   const [footerEmail, setFooterEmail] = useState(STORE_DEFAULTS.footerEmail);
   const [footerAddress, setFooterAddress] = useState(STORE_DEFAULTS.footerAddress);
   const [themeKey, setThemeKey] = useState(getInitialTheme);
@@ -111,6 +119,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
         setFooterFacebookUrl(settings.footer_facebook_url || STORE_DEFAULTS.footerFacebookUrl);
         setFooterInstagramUrl(settings.footer_instagram_url || STORE_DEFAULTS.footerInstagramUrl);
         setFooterTiktokUrl(settings.footer_tiktok_url || STORE_DEFAULTS.footerTiktokUrl);
+        setFooterYoutubeUrl(settings.footer_youtube_url || STORE_DEFAULTS.footerYoutubeUrl);
+        setFooterTelegramUrl(settings.footer_telegram_url || STORE_DEFAULTS.footerTelegramUrl);
         setFooterEmail(settings.footer_email || STORE_DEFAULTS.footerEmail);
         setFooterAddress(settings.footer_address || STORE_DEFAULTS.footerAddress);
         setThemeKey(theme);
@@ -165,6 +175,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
       facebookUrl: content.facebookUrl.trim(),
       instagramUrl: content.instagramUrl.trim(),
       tiktokUrl: content.tiktokUrl.trim(),
+      youtubeUrl: content.youtubeUrl.trim(),
+      telegramUrl: content.telegramUrl.trim(),
       email: content.email.trim(),
       address: content.address.trim(),
     };
@@ -174,6 +186,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     setFooterFacebookUrl(next.facebookUrl);
     setFooterInstagramUrl(next.instagramUrl);
     setFooterTiktokUrl(next.tiktokUrl);
+    setFooterYoutubeUrl(next.youtubeUrl);
+    setFooterTelegramUrl(next.telegramUrl);
     setFooterEmail(next.email);
     setFooterAddress(next.address);
 
@@ -183,6 +197,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
       footer_facebook_url: next.facebookUrl,
       footer_instagram_url: next.instagramUrl,
       footer_tiktok_url: next.tiktokUrl,
+      footer_youtube_url: next.youtubeUrl,
+      footer_telegram_url: next.telegramUrl,
       footer_email: next.email,
       footer_address: next.address,
     });
@@ -221,6 +237,8 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
         footerFacebookUrl,
         footerInstagramUrl,
         footerTiktokUrl,
+        footerYoutubeUrl,
+        footerTelegramUrl,
         footerEmail,
         footerAddress,
         themeKey,

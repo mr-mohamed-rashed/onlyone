@@ -15,6 +15,8 @@ export function StoreFooter() {
     footerFacebookUrl,
     footerInstagramUrl,
     footerTiktokUrl,
+    footerYoutubeUrl,
+    footerTelegramUrl,
   } = useSiteSettings();
   const [chatOpen, setChatOpen] = useState(false);
 
@@ -23,6 +25,8 @@ export function StoreFooter() {
     tiktok: footerTiktokUrl,
     instagram: footerInstagramUrl,
     facebook: footerFacebookUrl,
+    youtube: footerYoutubeUrl,
+    telegram: footerTelegramUrl,
   };
 
   return (
